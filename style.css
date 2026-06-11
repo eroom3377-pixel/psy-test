@@ -1,0 +1,711 @@
+/* ==========================================================================
+   글로벌 스타일 및 디자인 변수 설정
+   ========================================================================== */
+:root {
+    /* 몽환적 오로라 컬러 팔레트 */
+    --color-bg-deep: #0d0b21;
+    --color-aurora-1: rgba(156, 255, 253, 0.15); /* 하늘색 */
+    --color-aurora-2: rgba(255, 156, 252, 0.15); /* 핑크색 */
+    --color-aurora-3: rgba(190, 156, 255, 0.2);  /* 보라색 */
+    
+    --color-text-main: #f5f3ff;
+    --color-text-sub: #d1cbe5;
+    --color-accent: #e9d5ff; /* 연보라 */
+    --color-glow: rgba(233, 213, 255, 0.4);
+    
+    /* 홀로그램/무지개 그라데이션 */
+    --holo-gradient: linear-gradient(135deg, #ff9cfc, #9cfffd, #fffd9c, #be9cff);
+    --holo-gradient-glow: linear-gradient(135deg, rgba(255, 156, 252, 0.4), rgba(156, 255, 253, 0.4), rgba(255, 253, 156, 0.4), rgba(190, 156, 255, 0.4));
+    
+    /* 글래스모피즘 변수 */
+    --glass-bg: rgba(255, 255, 255, 0.07);
+    --glass-bg-hover: rgba(255, 255, 255, 0.14);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-shadow: 0 12px 40px 0 rgba(13, 11, 33, 0.6);
+    
+    --font-fantasy: 'Cinzel', 'Outfit', serif;
+    --font-sans: 'Outfit', 'Noto Sans KR', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--color-bg-deep);
+    color: var(--color-text-main);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+/* ==========================================================================
+   실시간 오로라 배경 (Canvas & CSS Backdrops)
+   ========================================================================== */
+#aurora-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    pointer-events: none;
+}
+
+/* 백그라운드에 은은히 움직이는 오로라 구체 2개 */
+body::before, body::after {
+    content: '';
+    position: fixed;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    filter: blur(100px);
+    z-index: -1;
+    pointer-events: none;
+    animation: floatAurora 15s infinite alternate ease-in-out;
+}
+
+body::before {
+    background: radial-gradient(circle, var(--color-aurora-2) 0%, transparent 80%);
+    top: -50px;
+    left: -50px;
+}
+
+body::after {
+    background: radial-gradient(circle, var(--color-aurora-1) 0%, transparent 80%);
+    bottom: -50px;
+    right: -50px;
+    animation-delay: -5s;
+}
+
+@keyframes floatAurora {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        transform: translate(80px, 50px) scale(1.2);
+    }
+}
+
+/* ==========================================================================
+   앱 컨테이너 (모바일 퍼스트 레이아웃)
+   ========================================================================== */
+.app-container {
+    width: 100%;
+    max-width: 460px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+}
+
+/* 스크린 전환 애니메이션 */
+.screen {
+    opacity: 0;
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.screen.active {
+    display: flex;
+}
+
+.screen.hide {
+    display: none !important;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================================================
+   글래스모피즘 카드 공통 스타일
+   ========================================================================== */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 30px 24px;
+    box-shadow: var(--glass-shadow);
+    text-align: center;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+    overflow: hidden;
+    position: relative;
+}
+
+.glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -150%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: 0.8s;
+}
+
+.glass-card:hover::before {
+    left: 150%;
+}
+
+.divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+    margin: 20px 0;
+}
+
+/* ==========================================================================
+   1. 오프닝 화면 스타일
+   ========================================================================== */
+.sound-control-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+}
+
+#sound-toggle {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--color-text-main);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+#sound-toggle:hover {
+    background: var(--glass-bg-hover);
+    transform: scale(1.08);
+}
+
+.cover-image-container {
+    width: 100%;
+    height: 200px;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+}
+
+.cover-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 5s ease;
+}
+
+.start-card:hover .cover-image {
+    transform: scale(1.06);
+}
+
+.fantasy-title {
+    font-family: var(--font-fantasy);
+    font-size: 2.3rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: var(--holo-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 30px rgba(186, 104, 200, 0.2);
+    margin-bottom: 4px;
+}
+
+.subtitle {
+    font-size: 1rem;
+    color: var(--color-text-sub);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 400;
+    margin-bottom: 15px;
+}
+
+.description-text {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--color-text-sub);
+    margin-bottom: 30px;
+    font-weight: 300;
+}
+
+/* 발광 버튼 디자인 */
+.glow-btn {
+    position: relative;
+    background: transparent;
+    border: none;
+    padding: 1px;
+    border-radius: 30px;
+    cursor: pointer;
+    width: 100%;
+    outline: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.glow-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--holo-gradient);
+    border-radius: 30px;
+    z-index: -1;
+    transition: opacity 0.3s ease;
+}
+
+.glow-btn span {
+    display: block;
+    background: #12102e;
+    color: var(--color-text-main);
+    padding: 16px 20px;
+    border-radius: 29px;
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    transition: background 0.3s ease;
+}
+
+.glow-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 20px var(--color-glow), 0 8px 25px rgba(156, 255, 253, 0.3);
+}
+
+.glow-btn:hover::before {
+    filter: brightness(1.1);
+}
+
+.glow-btn:hover span {
+    background: rgba(18, 16, 46, 0.85);
+}
+
+.glow-btn:active {
+    transform: translateY(1px);
+}
+
+/* ==========================================================================
+   2. 질문 화면 스타일
+   ========================================================================== */
+.quiz-header {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.progress-bar-container {
+    flex: 1;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    margin-right: 15px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+#progress-bar {
+    width: 0%;
+    height: 100%;
+    background: var(--holo-gradient);
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(156, 255, 253, 0.5);
+    transition: width 0.4s ease-in-out;
+}
+
+.progress-text {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-accent);
+}
+
+.quiz-card {
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.question-text {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    font-weight: 500;
+    color: var(--color-text-main);
+    word-break: keep-all;
+    margin: 30px 0;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+.options-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.option-btn {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--color-text-main);
+    padding: 18px 20px;
+    border-radius: 18px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.option-label {
+    font-family: var(--font-fantasy);
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-right: 15px;
+    background: var(--holo-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    border-right: 1px solid rgba(255,255,255,0.15);
+    padding-right: 12px;
+}
+
+.option-content {
+    flex: 1;
+    font-weight: 400;
+    word-break: keep-all;
+}
+
+.option-btn:hover {
+    transform: translateX(4px);
+    background: var(--glass-bg-hover);
+    border-color: rgba(255,255,255,0.3);
+    box-shadow: 0 0 15px rgba(186, 104, 200, 0.15);
+}
+
+.option-btn:active {
+    transform: translateX(2px);
+}
+
+/* ==========================================================================
+   3. 로딩 화면 스타일
+   ========================================================================== */
+.loading-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    text-align: center;
+}
+
+.cauldron-container {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.bubbling-aurora {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--holo-gradient-glow);
+    filter: blur(10px);
+    animation: rotateLoading 3s linear infinite, pulsingScale 1.5s infinite alternate ease-in-out;
+}
+
+.cauldron {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: rgba(18, 16, 46, 0.8);
+    border: 2px solid var(--glass-border);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 25px var(--color-glow);
+    z-index: 2;
+}
+
+.cauldron-icon {
+    font-size: 2.5rem;
+    background: var(--holo-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: bobbing 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes rotateLoading {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes pulsingScale {
+    0% { transform: scale(0.9); opacity: 0.7; }
+    100% { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes bobbing {
+    0% { transform: translateY(0) rotate(-5deg); }
+    100% { transform: translateY(-8px) rotate(5deg); }
+}
+
+.loading-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+    color: var(--color-accent);
+}
+
+.loading-status-text {
+    font-size: 0.95rem;
+    color: var(--color-text-sub);
+    font-weight: 300;
+    animation: textFade 1.2s infinite alternate ease-in-out;
+}
+
+@keyframes textFade {
+    0% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+/* ==========================================================================
+   4. 결과 화면 스타일 (인스타 스토리 캡처 최적화)
+   ========================================================================== */
+.result-card {
+    padding: 35px 20px 25px 20px;
+    position: relative;
+    border-radius: 28px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.result-label {
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    color: var(--color-text-sub);
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.result-title {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--color-text-main);
+    word-break: keep-all;
+    margin-bottom: 6px;
+    text-shadow: 0 0 15px rgba(255,255,255,0.2);
+}
+
+.result-mbti {
+    font-family: var(--font-fantasy);
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: 3px;
+    color: var(--color-accent);
+    margin-bottom: 20px;
+}
+
+/* 결과 이미지 비주얼 영역 (CSS 영롱한 구체) */
+.result-visual-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+}
+
+.item-visual-glow {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: var(--holo-gradient);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 30px var(--color-glow), inset 0 0 15px rgba(255,255,255,0.6);
+    animation: pulseGlow 3s infinite alternate ease-in-out;
+}
+
+.item-visual-glow::before {
+    content: '';
+    position: absolute;
+    top: -5px; left: -5px; right: -5px; bottom: -5px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    animation: spinCircle 8s linear infinite;
+}
+
+.inner-icon-wrapper {
+    width: 90px;
+    height: 90px;
+    background: #0d0b21;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.inner-icon-wrapper i {
+    font-size: 2.3rem;
+    background: var(--holo-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 6px rgba(186, 104, 200, 0.5));
+}
+
+@keyframes pulseGlow {
+    0% { transform: scale(0.96); box-shadow: 0 0 20px rgba(156, 255, 253, 0.3); }
+    100% { transform: scale(1.04); box-shadow: 0 0 35px rgba(255, 156, 252, 0.6); }
+}
+
+@keyframes spinCircle {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* 키워드 태그 */
+.tags-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.tag {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--color-accent);
+    padding: 6px 12px;
+    border-radius: 14px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* 상세 설명 */
+.result-description {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--color-text-sub);
+    text-align: left;
+    word-break: keep-all;
+    margin: 15px 0;
+}
+
+/* 케미 관계도 */
+.compatibility-container {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.compat-box {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 12px 10px;
+}
+
+.compat-box.good {
+    border-color: rgba(156, 255, 253, 0.25);
+}
+.compat-box.bad {
+    border-color: rgba(255, 156, 252, 0.25);
+}
+
+.compat-box h4 {
+    font-size: 0.8rem;
+    color: var(--color-text-sub);
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.compat-item-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.compat-box.good .compat-item-name {
+    color: #9cfffd;
+    text-shadow: 0 0 8px rgba(156, 255, 253, 0.3);
+}
+
+.compat-box.bad .compat-item-name {
+    color: #ff9cfc;
+    text-shadow: 0 0 8px rgba(255, 156, 252, 0.3);
+}
+
+/* 하단 공유 / 다시하기 버튼 */
+.action-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 5px;
+}
+
+.glow-btn.share {
+    flex: 2;
+}
+
+.glow-btn.restart {
+    flex: 1;
+}
+
+.glow-btn.restart span {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.glow-btn.restart::before {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.glow-btn.restart:hover span {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.glow-btn.restart:hover::before {
+    background: rgba(255, 255, 255, 0.1);
+}
